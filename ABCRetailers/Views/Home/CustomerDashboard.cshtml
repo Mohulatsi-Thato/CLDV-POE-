@@ -1,0 +1,96 @@
+﻿@model ABCRetailers.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Customer Dashboard";
+}
+
+<div class="container py-5">
+    <!-- Welcome Section -->
+    <div class="bg-white p-5 rounded-4 shadow-sm mb-5">
+        <h1 class="h4 fw-bold text-dark mb-2">
+            Welcome back, @Context.Session.GetString("Username")!
+        </h1>
+        <p class="text-muted mb-4">Browse products and manage your orders with ease.</p>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <a class="btn btn-primary w-100 py-3 shadow-sm d-flex align-items-center justify-content-center" asp-controller="Product" asp-action="Index">
+                    <i class="bi bi-bag-check me-2 fs-5"></i>Browse Products
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a class="btn btn-success w-100 py-3 shadow-sm d-flex align-items-center justify-content-center" asp-controller="Cart" asp-action="Index">
+                    <i class="bi bi-cart3 me-2 fs-5"></i>View Cart
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a class="btn btn-info w-100 py-3 shadow-sm d-flex align-items-center justify-content-center" asp-controller="Order" asp-action="MyOrders">
+                    <i class="bi bi-list-check me-2 fs-5"></i>My Orders
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Products Section -->
+    <div class="mb-4">
+        <h2 class="h5 fw-semibold text-dark border-start border-primary ps-3 mb-4">Featured Products</h2>
+    </div>
+
+    @if (Model.FeaturedProducts.Any())
+    {
+        <div class="row g-4">
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 hover-shadow transition">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" class="card-img-top rounded-top-4" alt="@product.ProductName" style="height: 200px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light rounded-top-4" style="height: 200px;">
+                                <i class="bi bi-image text-muted fs-1"></i>
+                            </div>
+                        }
+
+                        <div class="card-body">
+                            <h5 class="card-title fw-semibold mb-2 text-truncate">@product.ProductName</h5>
+                            <p class="card-text text-muted small">
+                                @(product.Description?.Length > 80 ? product.Description.Substring(0, 80) + "..." : product.Description)
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="fw-bold text-primary">@product.Price.ToString("C")</span>
+                                <span class="badge bg-light text-dark border">@product.StockAvailable > 0 ? $"Stock: {product.StockAvailable}" : "Out of Stock"</span>
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-transparent border-0 pb-4 px-3">
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn btn-primary w-100 py-2" disabled="@(product.StockAvailable == 0)">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-4 rounded-4 shadow-sm">
+            <i class="bi bi-info-circle me-2"></i>No featured products available.
+        </div>
+    }
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-4px);
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+</style>
